@@ -1,0 +1,14 @@
+# Keep the public tree source-only. Allowlist files individually.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/NOTICE.md
+!/build.ps1
+!/block_reel_refresh.py
+!/friends_only_swipe.py
+!/.github/
+/.github/*
+!/.github/ISSUE_TEMPLATE/
+/.github/ISSUE_TEMPLATE/*
+!/.github/ISSUE_TEMPLATE/bug-report.yml
