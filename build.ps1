@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory)][ValidateSet('YouTube', 'Instagram')][string]$App,
     [Parameter(Mandatory)][string]$InputPath,
     [string]$ToolsPath = (Join-Path $PSScriptRoot 'tools'),
-    [string]$OutputPath = (Join-Path $PSScriptRoot 'build')
+    [string]$OutputPath = (Join-Path $PSScriptRoot 'build'),
+    [switch]$Standalone
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,6 +27,11 @@ function Require-Hash {
 $reseam = Join-Path $ToolsPath 'reseam.exe'
 $bundle = Join-Path $ToolsPath 'official.reseam'
 $signer = Join-Path $ToolsPath 'uber-apk-signer.jar'
+if ($Standalone) {
+    if ($App -ne 'Instagram') { throw '-Standalone is only needed for Instagram' }
+    $apkEditor = Join-Path $ToolsPath 'APKEditor.jar'
+    Require-Hash $apkEditor 'a9cd40df818845456be6d696de6110c89edf4b0a0580cb83438ed6b25a366e67'
+}
 Require-Hash $reseam '3d7d996a7e4d41806f86edf51934ab2d7a97fcff99ca5bafb47809f096ee4783'
 Require-Hash $bundle '02e304edb55bd884c985276de549eaf67222523afe827a4cada9d900ad6d295f'
 Require-Hash $signer 'e1299fd6fcf4da527dd53735b56127e8ea922a321128123b9c32d619bba1d835'
@@ -132,4 +138,18 @@ if (($resultInfo -join "`n") -notmatch "(?m)^\s*package:\s+$([regex]::Escape($ex
 foreach ($file in Get-ChildItem -LiteralPath $output -Filter '*.apk') {
     # Split manifests may omit minSdkVersion, which is declared in the base.
     Invoke-Checked $java ($verify + @('--min-sdk-version', '28', $file.FullName))
+}
+
+if ($Standalone) {
+    $unsigned = Join-Path $work 'standalone-unsigned.apk'
+    $standaloneDirectory = Join-Path $OutputPath 'instagram-standalone'
+    New-Item -ItemType Directory -Force $standaloneDirectory | Out-Null
+    $standaloneApk = Join-Path $standaloneDirectory 'Instaglam.apk'
+    Invoke-Checked $java @('-jar', $apkEditor, 'm', '-i', $output, '-o', $unsigned,
+        '-extractNativeLibs', 'true', '-validate-modules')
+    Invoke-Checked $java @('-cp', $signer, 'com.android.apksigner.ApkSignerTool', 'sign',
+        '--key', (Join-Path $output 'reseam.pk8'), '--cert', (Join-Path $output 'reseam.der'),
+        '--out', $standaloneApk, $unsigned)
+    Invoke-Checked $java ($verify + @($standaloneApk))
+    Invoke-Checked $reseam @('info', $standaloneApk)
 }

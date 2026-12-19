@@ -75,6 +75,18 @@ Keep the signing files (`.pk8` and `.der`) inside each app's output directory pr
 
 ## 3. Install and configure
 
+For tap-to-install Instaglam, download `APKEditor-1.4.9.jar` from the official [APKEditor release](https://github.com/REAndroid/APKEditor/releases/tag/V1.4.9) and save it as `tools/APKEditor.jar`. Run:
+
+```powershell
+.\build.ps1 -App Instagram -InputPath .\input\instagram -Standalone
+```
+
+Copy `build/instagram-standalone/Instaglam.apk` to the phone, tap it in the Android file manager, and confirm **Install**. Android's built-in installer can install this single file.
+
+We tested the standalone APK as an update over the split build on a Galaxy S25 Ultra running Android 17. Instaglam opened to the signed-in home screen, with the Reels tab still hidden. The merged APK carries the native libraries from your input splits, so use an input set that matches the target phone's CPU architecture.
+
+### Install over USB
+
 Connect your phone with USB debugging and confirm it appears in `adb devices`.
 
 ```powershell
