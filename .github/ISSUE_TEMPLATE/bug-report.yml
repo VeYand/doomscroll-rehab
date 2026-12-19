@@ -7,8 +7,8 @@ body:
     attributes:
       label: App
       options:
-        - Lnstagram
-        - YouBube
+        - Instaglam
+        - YouTune
         - Build tooling
     validations:
       required: true

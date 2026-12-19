@@ -6,8 +6,8 @@ Doomscroll Rehab builds two Android apps locally from official APKs. Each instal
 
 | Build | Required input | What changes |
 | --- | --- | --- |
-| **Lnstagram** | Instagram `458.0.0.58.163` (base + splits) | Reels can be left swipeable only in Friends. Pull-to-refresh is disabled in the Reel viewer. Individual Reels still open. |
-| **YouBube** | YouTube `21.40.163` (single APK) | Hide Shorts, open individual Shorts links in the regular player, and apply Reseam's Fix playback patch. |
+| **Instaglam** | Instagram `458.0.0.58.163` (base + splits) | Reels can be left swipeable only in Friends. Pull-to-refresh is disabled in the Reel viewer. Individual Reels still open. |
+| **YouTune** | YouTube `21.40.163` (single APK) | Hide Shorts, open individual Shorts links in the regular player, and apply Reseam's Fix playback patch. |
 
 Tested on a Galaxy S25 Ultra running Android 17. These exact builds are outside Reseam 1.18.0's declared compatibility matrix. The script pins the versions and stops if a patch or validation fails.
 
@@ -71,26 +71,26 @@ Build either app:
 .\build.ps1 -App Instagram -InputPath .\input\instagram
 ```
 
-Keep the signing files (`.pk8` and `.der`) inside each app's output directory private. Reusing the same output directory keeps the signing identity for subsequent updates. Android requires the same signing key to update an installed copy and retain its data. Intermediate `build/instagram-work-*` directories can be removed after a successful build.
+Keep the signing files (`.pk8` and `.der`) inside each app's output directory private. Reusing the same output directory keeps the signing identity for subsequent updates. Android requires the same signing key to update an installed copy and retain its data. When upgrading from YouBube, keep YouBube.pk8 and YouBube.der in the YouTube output directory. The script reuses that pair to sign YouTune.apk. Intermediate `build/instagram-work-*` directories can be removed after a successful build.
 
 ## 3. Install and configure
 
 Connect your phone with USB debugging and confirm it appears in `adb devices`.
 
 ```powershell
-adb install -r --user 0 .\build\youtube\YouBube.apk
+adb install -r --user 0 .\build\youtube\YouTune.apk
 
 $apkFiles = @(Get-ChildItem .\build\instagram -File -Filter '*.apk' | ForEach-Object FullName)
 adb install-multiple -r --user 0 @apkFiles
 ```
 
-**Lnstagram.** In your profile, open **Reseam Settings**, enable **Disable Reels swiping**, and restart. The local patch makes an exception for Friends. To hide the bottom Reels button, set **Navigation bar → Second tab → None**. You can open Friends directly with:
+**Instaglam.** In your profile, open **Reseam Settings**, enable **Disable Reels swiping**, and restart. The local patch makes an exception for Friends. To hide the bottom Reels button, set **Navigation bar → Second tab → None**. You can open Friends directly with:
 
 ```powershell
 adb shell am start --user 0 -a android.intent.action.VIEW -d instagram://friend_lane -p app.reseam.android.instagram
 ```
 
-**YouBube.** Open **Settings → Reseam Settings → Shorts → Disable Shorts**. If playback stalls, check that **Fix playback** is enabled in Reseam Settings. The modified app uses its own Google sign-in and token handling, so check that playback and account features work before switching to it. [Reseam sign-in source](https://git.reseam.app/reseam/patches/src/tag/v1.18.0/shared/gmscore)
+**YouTune.** Open **Settings → Reseam Settings → Shorts → Disable Shorts**. If playback stalls, check that **Fix playback** is enabled in Reseam Settings. The modified app uses its own Google sign-in and token handling, so check that playback and account features work before switching to it. [Reseam sign-in source](https://git.reseam.app/reseam/patches/src/tag/v1.18.0/shared/gmscore)
 
 ## Verified and open
 

@@ -39,28 +39,40 @@ if ($App -eq 'YouTube') {
     $package = 'com.google.android.youtube'
     $deviceSigner = '5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6'
     $version = '21.40.163'
-    $name = 'YouBube'
+    $name = 'YouTune'
     $output = Join-Path $OutputPath 'youtube'
-    $options = @('--output', (Join-Path $output 'YouBube.apk'))
+    $result = Join-Path $output "$name.apk"
+    $options = @('--output', $result)
+    foreach ($stem in 'YouBube', 'YouTune') {
+        $key = Join-Path $output "$stem.pk8"
+        $cert = Join-Path $output "$stem.der"
+        $hasKey = Test-Path -LiteralPath $key -PathType Leaf
+        $hasCert = Test-Path -LiteralPath $cert -PathType Leaf
+        if ($hasKey -ne $hasCert) { throw "Incomplete signing pair for $stem" }
+        if ($hasKey) {
+            $options += @('--key', $key, '--cert', $cert)
+            break
+        }
+    }
     $patches = @('gms.gmsCoreSupport', 'hide.hideShortsComponents', 'hide.hideLayoutComponents',
         'layout.changeStartPage', 'shorts.playShortsAsVideos', 'shorts.disableResumingShortsOnStartup',
         'layout.navigationButtons', 'core.settingsEntry', 'misc.spoofVideoStreams', 'layout.customBranding')
     $options += @('--option', 'app.reseam.patches.youtube.gms.gmsCoreSupport.packageName=app.reseam.android.youtube',
         '--option', 'app.reseam.patches.youtube.gms.gmsCoreSupport.gmsCoreVendorGroupId=app.reseam',
-        '--option', 'app.reseam.patches.youtube.layout.customBranding.customName=YouBube')
+        '--option', "app.reseam.patches.youtube.layout.customBranding.customName=$name")
     $splitFiles = @()
 } else {
     $base = Join-Path $InputPath 'base.apk'
     $package = 'com.instagram.android'
     $deviceSigner = '3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014'
     $version = '458.0.0.58.163'
-    $name = 'Lnstagram'
+    $name = 'Instaglam'
     $output = Join-Path $OutputPath 'instagram'
     $options = @('--output-dir', $output)
     $patches = @('customization.cloneInstagram', 'explore.hideExploreGrid', 'feed.followingFeed',
         'navigation.customizeNavigationBar', 'reels.disableReelsSwiping')
     $options += @('--option', 'app.reseam.patches.instagram.customization.cloneInstagram.packageName=app.reseam.android.instagram',
-        '--option', 'app.reseam.patches.instagram.customization.cloneInstagram.appName=Lnstagram')
+        '--option', "app.reseam.patches.instagram.customization.cloneInstagram.appName=$name")
     $splitFiles = @(Get-ChildItem -LiteralPath $InputPath -File -Filter 'split_*.apk')
     if (!$splitFiles.Count) { throw 'Expected base.apk and its split APKs' }
     foreach ($split in $splitFiles) { $options += @('--split', $split.FullName) }
@@ -108,8 +120,6 @@ if ($App -eq 'Instagram') {
     Invoke-Checked $java ($verify + @($signed))
     Copy-Item -LiteralPath $signed -Destination $patchedBase -Force
     $result = $patchedBase
-} else {
-    $result = Join-Path $output 'YouBube.apk'
 }
 
 $expectedPackage = "app.reseam.android.$($App.ToLowerInvariant())"
